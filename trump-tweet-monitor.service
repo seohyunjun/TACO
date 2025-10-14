@@ -1,0 +1,19 @@
+[Unit]
+Description=Trump Tweet Monitor Service
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USERNAME
+WorkingDirectory=/path/to/trump-tweet-monitor
+ExecStart=/usr/bin/node /path/to/trump-tweet-monitor/index.js
+Restart=always
+RestartSec=10
+StandardOutput=append:/path/to/trump-tweet-monitor/logs/systemd-out.log
+StandardError=append:/path/to/trump-tweet-monitor/logs/systemd-error.log
+
+# Environment variables
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

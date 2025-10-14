@@ -1,0 +1,25 @@
+{
+  "name": "trump-tweet-monitor",
+  "version": "1.0.0",
+  "description": "트럼프 트윗 모니터링 및 주가 영향 분석 스케줄러",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "pm2:start": "pm2 start ecosystem.config.cjs",
+    "pm2:stop": "pm2 stop trump-tweet-monitor",
+    "pm2:restart": "pm2 restart trump-tweet-monitor",
+    "pm2:logs": "pm2 logs trump-tweet-monitor",
+    "pm2:status": "pm2 status"
+  },
+  "keywords": ["twitter", "monitoring", "openai", "slack"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.6.7",
+    "dotenv": "^16.4.1",
+    "node-cron": "^3.0.3",
+    "openai": "^4.28.0"
+  }
+}
