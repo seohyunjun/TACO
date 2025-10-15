@@ -1,12 +1,12 @@
-# 트럼프 트윗 모니터링 및 주가 영향 분석 스케줄러
+# 트럼프 Truth Social 모니터링 및 주가 영향 분석 스케줄러
 
-도널드 트럼프의 트윗을 1분마다 모니터링하고, OpenAI API를 사용하여 주가에 미치는 영향을 분석한 후 Slack으로 알림을 보내는 자동화 시스템입니다.
+도널드 트럼프의 Truth Social 포스트를 1분마다 모니터링하고, OpenAI API를 사용하여 주가에 미치는 영향을 분석한 후 Slack으로 알림을 보내는 자동화 시스템입니다.
 
 ## 주요 기능
 
-- **실시간 모니터링**: 1분마다 트럼프의 새로운 트윗을 확인합니다.
-- **AI 분석**: OpenAI GPT-4를 활용하여 트윗 내용이 주가에 미치는 영향을 분석합니다.
-- **한국어 번역**: 트윗 원문을 자연스러운 한국어로 번역합니다.
+- **실시간 모니터링**: 1분마다 트럼프의 새로운 Truth Social 포스트를 확인합니다.
+- **AI 분석**: OpenAI GPT-4를 활용하여 포스트 내용이 주가에 미치는 영향을 분석합니다.
+- **한국어 번역**: 포스트 원문을 자연스러운 한국어로 번역합니다.
 - **영향도 평가**: 긍정적/부정적/중립적 영향과 영향도 수준을 평가합니다.
 - **섹터 분석**: 영향을 받을 수 있는 산업 섹터와 기업을 식별합니다.
 - **Slack 알림**: 시각적으로 보기 좋은 포맷으로 Slack에 알림을 전송합니다.
@@ -33,8 +33,6 @@ cp .env.example .env
 ```env
 OPENAI_API_KEY=your_openai_api_key_here
 SLACK_WEBHOOK_URL=your_slack_webhook_url_here
-RAPIDAPI_KEY=your_rapidapi_key_here
-TRUMP_USERNAME=realDonaldTrump
 ```
 
 ## API 키 발급 방법
@@ -57,18 +55,15 @@ TRUMP_USERNAME=realDonaldTrump
 5. "Add New Webhook to Workspace" 버튼을 클릭하고 알림을 받을 채널을 선택합니다.
 6. 생성된 Webhook URL을 복사하여 `.env` 파일의 `SLACK_WEBHOOK_URL`에 입력합니다.
 
-### 3. RapidAPI 키 (Twitter API 접근용)
+### 3. Truth Social RSS 피드
 
-트위터 API가 유료화되어 있어, RapidAPI를 통해 접근합니다:
+Truth Social 포스트는 [trumpstruth.org](https://trumpstruth.org)에서 제공하는 무료 공개 RSS 피드를 사용합니다.
 
-1. [RapidAPI](https://rapidapi.com/) 에 가입합니다.
-2. 검색창에서 "twitter" 또는 "twitter241"를 검색합니다.
-3. 적절한 Twitter API (추천: twitter241)를 선택하고 구독합니다.
-4. API 키를 복사하여 `.env` 파일의 `RAPIDAPI_KEY`에 입력합니다.
-
-**참고**:
-- 대부분의 Twitter API는 무료 티어를 제공합니다 (제한된 요청 수).
-- 트럼프의 현재 트위터 계정 상태를 확인하고 `TRUMP_USERNAME`을 업데이트하세요.
+**장점**:
+- **완전 무료**: 별도의 API 키나 구독이 필요 없습니다.
+- **공개 데이터**: Defending Democracy Together에서 제공하는 합법적인 공개 아카이브입니다.
+- **실시간 업데이트**: 트럼프의 Truth Social 포스트가 실시간으로 업데이트됩니다.
+- **안정적**: API 제한이나 요금 걱정 없이 사용할 수 있습니다.
 
 ## 사용 방법
 
@@ -225,11 +220,13 @@ sudo systemctl stop trump-tweet-monitor
 애플리케이션이 정상적으로 실행되면 다음과 같은 로그가 출력됩니다:
 
 ```
-트럼프 트윗 모니터링 스케줄러가 시작되었습니다. (1분마다 확인)
-트윗 확인 중... 2025-10-14 15:30:00
+=== 트럼프 Truth Social 모니터링 스케줄러 시작 ===
+1분마다 새로운 포스트를 확인합니다.
+로그 파일 위치: logs/monitor.log
+트럼프 Truth Social 포스트 확인 중... 2025-10-14 15:30:00
 ```
 
-새로운 트윗이 감지되면 Slack으로 알림이 전송됩니다.
+새로운 포스트가 감지되면 Slack으로 알림이 전송됩니다.
 
 ## 프로젝트 구조
 
@@ -237,7 +234,7 @@ sudo systemctl stop trump-tweet-monitor
 taco/
 ├── index.js                      # 메인 애플리케이션 (스케줄러)
 ├── services/
-│   ├── twitterService.js         # 트위터 API 연동
+│   ├── truthSocialService.js     # Truth Social RSS 피드 연동
 │   ├── openaiService.js          # OpenAI API 연동 및 분석
 │   └── slackService.js           # Slack Webhook 연동
 ├── package.json                  # 프로젝트 설정 및 의존성
@@ -248,14 +245,14 @@ taco/
 
 ## 작동 원리
 
-1. **스케줄링**: `node-cron`을 사용하여 1분마다 `checkNewTweets()` 함수를 실행합니다.
+1. **스케줄링**: `node-cron`을 사용하여 1분마다 `checkNewPosts()` 함수를 실행합니다.
 
-2. **트윗 수집**: RapidAPI의 Twitter API를 통해 트럼프의 최근 트윗을 가져옵니다.
+2. **포스트 수집**: trumpstruth.org의 공개 RSS 피드를 통해 트럼프의 최근 Truth Social 포스트를 가져옵니다.
 
-3. **새 트윗 필터링**: 마지막으로 확인한 트윗 ID와 비교하여 새로운 트윗만 필터링합니다.
+3. **새 포스트 필터링**: 마지막으로 확인한 포스트 ID와 비교하여 새로운 포스트만 필터링합니다.
 
 4. **AI 분석**: OpenAI GPT-4를 사용하여:
-   - 트윗을 한국어로 번역
+   - 포스트를 한국어로 번역
    - 주가 영향도 평가 (긍정적/부정적/중립적)
    - 영향 수준 판단 (높음/중간/낮음)
    - 영향 받는 산업 섹터 식별
@@ -266,7 +263,7 @@ taco/
 ## Slack 알림 예시
 
 ```
-📈 트럼프 새 트윗 감지
+📈 트럼프 새 Truth Social 포스트 감지
 
 주가 영향: 긍정적
 영향도: 높음
@@ -284,16 +281,16 @@ AI 분석:
 • 철강
 • 자동차
 
-작성 시간: 2025-10-13 20:30:00 | 트윗 보기
+작성 시간: 2025-10-13 20:30:00 | 포스트 보기
 ```
 
 ## 주의사항
 
-1. **API 비용**: OpenAI API와 Twitter API는 유료입니다. 무료 티어의 제한을 확인하세요.
+1. **API 비용**: OpenAI API는 유료입니다. 무료 티어의 제한을 확인하세요.
 
-2. **Rate Limiting**: API 요청 제한을 초과하지 않도록 주의하세요.
+2. **RSS 피드**: Truth Social RSS 피드는 무료로 제공되며 별도의 API 키가 필요 없습니다.
 
-3. **트위터 계정**: 트럼프의 트위터 계정 상태가 변경될 수 있으니 주기적으로 확인하세요.
+3. **데이터 소스**: trumpstruth.org는 Defending Democracy Together에서 운영하는 공개 아카이브입니다.
 
 4. **보안**: `.env` 파일을 절대 공개 저장소에 업로드하지 마세요.
 
@@ -301,11 +298,11 @@ AI 분석:
 
 ## 문제 해결
 
-### 트윗을 가져올 수 없음
+### Truth Social 포스트를 가져올 수 없음
 
-- RapidAPI 키가 올바른지 확인하세요.
-- Twitter API 구독 상태를 확인하세요.
-- `TRUMP_USERNAME` 환경 변수가 올바른지 확인하세요.
+- 인터넷 연결 상태를 확인하세요.
+- trumpstruth.org 사이트가 정상 작동하는지 확인하세요.
+- `rss-parser` 패키지가 제대로 설치되었는지 확인하세요.
 
 ### OpenAI API 오류
 

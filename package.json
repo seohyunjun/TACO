@@ -13,13 +13,19 @@
     "pm2:logs": "pm2 logs trump-tweet-monitor",
     "pm2:status": "pm2 status"
   },
-  "keywords": ["twitter", "monitoring", "openai", "slack"],
+  "keywords": [
+    "twitter",
+    "monitoring",
+    "openai",
+    "slack"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "axios": "^1.6.7",
     "dotenv": "^16.4.1",
     "node-cron": "^3.0.3",
-    "openai": "^4.28.0"
+    "openai": "^4.28.0",
+    "rss-parser": "^3.13.0"
   }
 }
